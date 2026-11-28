@@ -1,17 +1,17 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: canary-demo
+  name: canary-demo-fab
   labels:
-    app.kubernetes.io/part-of: rollouts-demo-canary-lab
+    app.kubernetes.io/part-of: rollouts-demo-fab-canary-lab
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rollouts-demo-stable
-  namespace: canary-demo
+  name: rollouts-demo-fab-stable
+  namespace: canary-demo-fab
   labels:
-    app: rollouts-demo
+    app: rollouts-demo-fab
     track: stable
 spec:
   replicas: 1
@@ -23,17 +23,17 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: rollouts-demo
+      app: rollouts-demo-fab
       track: stable
   template:
     metadata:
       labels:
-        app: rollouts-demo
+        app: rollouts-demo-fab
         track: stable
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-        - name: rollouts-demo
+        - name: rollouts-demo-fab
           image: argoproj/rollouts-demo:blue
           imagePullPolicy: IfNotPresent
           ports:
@@ -63,12 +63,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: rollouts-demo-stable
-  namespace: canary-demo
+  name: rollouts-demo-fab-stable
+  namespace: canary-demo-fab
 spec:
   type: ClusterIP
   selector:
-    app: rollouts-demo
+    app: rollouts-demo-fab
     track: stable
   ports:
     - name: http
@@ -78,10 +78,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rollouts-demo-canary
-  namespace: canary-demo
+  name: rollouts-demo-fab-canary
+  namespace: canary-demo-fab
   labels:
-    app: rollouts-demo
+    app: rollouts-demo-fab
     track: canary
 spec:
   replicas: 0
@@ -93,17 +93,17 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: rollouts-demo
+      app: rollouts-demo-fab
       track: canary
   template:
     metadata:
       labels:
-        app: rollouts-demo
+        app: rollouts-demo-fab
         track: canary
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-        - name: rollouts-demo
+        - name: rollouts-demo-fab
           image: argoproj/rollouts-demo:yellow
           imagePullPolicy: IfNotPresent
           ports:
@@ -133,12 +133,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: rollouts-demo-canary
-  namespace: canary-demo
+  name: rollouts-demo-fab-canary
+  namespace: canary-demo-fab
 spec:
   type: ClusterIP
   selector:
-    app: rollouts-demo
+    app: rollouts-demo-fab
     track: canary
   ports:
     - name: http
@@ -148,16 +148,16 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: TraefikService
 metadata:
-  name: rollouts-demo-split
-  namespace: canary-demo
+  name: rollouts-demo-fab-split
+  namespace: canary-demo-fab
 spec:
   weighted:
     services:
-      - name: rollouts-demo-stable
+      - name: rollouts-demo-fab-stable
         kind: Service
         port: 80
         weight: 100
-      - name: rollouts-demo-canary
+      - name: rollouts-demo-fab-canary
         kind: Service
         port: 80
         weight: 0
@@ -165,8 +165,8 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: rollouts-demo
-  namespace: canary-demo
+  name: rollouts-demo-fab
+  namespace: canary-demo-fab
 spec:
   entryPoints:
     - web
@@ -174,5 +174,5 @@ spec:
     - match: PathPrefix(`/`)
       kind: Rule
       services:
-        - name: rollouts-demo-split
+        - name: rollouts-demo-fab-split
           kind: TraefikService
